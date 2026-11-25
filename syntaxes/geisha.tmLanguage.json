@@ -1,0 +1,414 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Geisha",
+  "scopeName": "source.geisha",
+  "fileTypes": [
+    "gsa"
+  ],
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#strings" },
+    { "include": "#characters" },
+    { "include": "#declarations" },
+    { "include": "#keywords" },
+    { "include": "#constants" },
+    { "include": "#numbers" },
+    { "include": "#types" },
+    { "include": "#functions" },
+    { "include": "#members" },
+    { "include": "#operators" },
+    { "include": "#punctuation" },
+    { "include": "#identifiers" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.double-slash.geisha",
+          "begin": "//",
+          "beginCaptures": {
+            "0": { "name": "punctuation.definition.comment.geisha" }
+          },
+          "end": "$",
+          "patterns": [
+            {
+              "name": "keyword.codetag.notation.geisha",
+              "match": "\\b(?:TODO|FIXME|NOTE|HACK|XXX|SAFETY)\\b"
+            }
+          ]
+        },
+        {
+          "name": "comment.block.geisha",
+          "begin": "/\\*",
+          "beginCaptures": {
+            "0": { "name": "punctuation.definition.comment.begin.geisha" }
+          },
+          "end": "\\*/",
+          "endCaptures": {
+            "0": { "name": "punctuation.definition.comment.end.geisha" }
+          },
+          "patterns": [
+            {
+              "name": "keyword.codetag.notation.geisha",
+              "match": "\\b(?:TODO|FIXME|NOTE|HACK|XXX|SAFETY)\\b"
+            }
+          ]
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.geisha",
+          "begin": "\"",
+          "beginCaptures": {
+            "0": { "name": "punctuation.definition.string.begin.geisha" }
+          },
+          "end": "\"",
+          "endCaptures": {
+            "0": { "name": "punctuation.definition.string.end.geisha" }
+          },
+          "patterns": [
+            {
+              "name": "constant.character.escape.geisha",
+              "match": "\\\\[nrt0\\\\\"']"
+            },
+            {
+              "name": "invalid.illegal.unknown-escape.geisha",
+              "match": "\\\\."
+            }
+          ]
+        }
+      ]
+    },
+    "characters": {
+      "patterns": [
+        {
+          "name": "string.quoted.single.char.geisha",
+          "match": "(')(\\\\[nrt0\\\\\"']|[^'\\\\\\r\\n])(')",
+          "captures": {
+            "1": { "name": "punctuation.definition.char.begin.geisha" },
+            "2": {
+              "patterns": [
+                {
+                  "name": "constant.character.escape.geisha",
+                  "match": "\\\\[nrt0\\\\\"']"
+                }
+              ]
+            },
+            "3": { "name": "punctuation.definition.char.end.geisha" }
+          }
+        }
+      ]
+    },
+    "declarations": {
+      "patterns": [
+        {
+          "comment": "Module declaration: `[pub] mod foo`",
+          "match": "\\b(?:(pub)\\s+)?(mod)\\s+([A-Za-z_][A-Za-z0-9_]*)\\b",
+          "captures": {
+            "1": { "name": "storage.modifier.visibility.geisha" },
+            "2": { "name": "keyword.control.module.geisha" },
+            "3": { "name": "entity.name.namespace.geisha" }
+          }
+        },
+        {
+          "comment": "Import / re-export declaration: `[pub] use ...` or `[pub] open ...`",
+          "match": "\\b(?:(pub)\\s+)?(use|open)\\b",
+          "captures": {
+            "1": { "name": "storage.modifier.visibility.geisha" },
+            "2": { "name": "keyword.control.import.geisha" }
+          }
+        },
+        {
+          "comment": "C FFI extern function declaration: `[pub] extern [\"sym\"] def name(...)`",
+          "match": "\\b(?:(pub)\\s+)?(extern)(?:\\s+((\")(?:[^\"\\\\]|\\\\.)*(\")))?\\s+(def)\\s+([A-Za-z_][A-Za-z0-9_]*)\\b",
+          "captures": {
+            "1": { "name": "storage.modifier.visibility.geisha" },
+            "2": { "name": "storage.modifier.extern.geisha" },
+            "3": { "name": "string.quoted.double.geisha" },
+            "4": { "name": "punctuation.definition.string.begin.geisha" },
+            "5": { "name": "punctuation.definition.string.end.geisha" },
+            "6": { "name": "keyword.other.def.geisha" },
+            "7": { "name": "entity.name.function.geisha" }
+          }
+        },
+        {
+          "comment": "Algebraic data type or type alias declaration: `[pub] data Foo` / `[pub] type Bar`",
+          "match": "\\b(?:(pub)\\s+)?(data|type)\\s+([A-Z][A-Za-z0-9_]*)\\b",
+          "captures": {
+            "1": { "name": "storage.modifier.visibility.geisha" },
+            "2": { "name": "keyword.other.type.geisha" },
+            "3": { "name": "entity.name.type.geisha" }
+          }
+        },
+        {
+          "comment": "Concept declaration: `[pub] concept Eq a`",
+          "match": "\\b(?:(pub)\\s+)?(concept)\\s+([A-Z][A-Za-z0-9_]*)\\b",
+          "captures": {
+            "1": { "name": "storage.modifier.visibility.geisha" },
+            "2": { "name": "keyword.other.concept.geisha" },
+            "3": { "name": "entity.name.type.concept.geisha" }
+          }
+        },
+        {
+          "comment": "Unconstrained instance declaration: `[pub] instance Eq Int`",
+          "match": "\\b(?:(pub)\\s+)?(instance)\\s+([A-Z][A-Za-z0-9_]*)\\b",
+          "captures": {
+            "1": { "name": "storage.modifier.visibility.geisha" },
+            "2": { "name": "keyword.other.instance.geisha" },
+            "3": { "name": "entity.name.type.concept.geisha" }
+          }
+        },
+        {
+          "comment": "Symbolic operator definition: `[pub] def (<+>)(...)`",
+          "match": "\\b(?:(pub)\\s+)?(def)\\s*(\\()([!#$%&*+\\-/:<=>?@\\\\^|~]+)(\\))",
+          "captures": {
+            "1": { "name": "storage.modifier.visibility.geisha" },
+            "2": { "name": "keyword.other.def.geisha" },
+            "3": { "name": "punctuation.section.parens.begin.geisha" },
+            "4": { "name": "entity.name.function.operator.geisha" },
+            "5": { "name": "punctuation.section.parens.end.geisha" }
+          }
+        },
+        {
+          "comment": "Function or top-level value definition: `[pub] def foo`",
+          "match": "\\b(?:(pub)\\s+)?(def)\\s+([A-Za-z_][A-Za-z0-9_]*)\\b",
+          "captures": {
+            "1": { "name": "storage.modifier.visibility.geisha" },
+            "2": { "name": "keyword.other.def.geisha" },
+            "3": { "name": "entity.name.function.geisha" }
+          }
+        },
+        {
+          "comment": "Forward type signature or concept operator method signature: `(<+>): (a, a) -> a`",
+          "match": "^\\s*(\\()([!#$%&*+\\-/:<=>?@\\\\^|~]+)(\\))\\s*(:)(?![!#$%&*+\\-/:<=>?@\\\\^|~])",
+          "captures": {
+            "1": { "name": "punctuation.section.parens.begin.geisha" },
+            "2": { "name": "entity.name.function.operator.geisha" },
+            "3": { "name": "punctuation.section.parens.end.geisha" },
+            "4": { "name": "keyword.operator.type.annotation.geisha" }
+          }
+        }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "name": "keyword.control.geisha",
+          "match": "\\b(?:if|else|while|match)\\b"
+        },
+        {
+          "name": "keyword.control.import.alias.geisha",
+          "match": "\\bas\\b"
+        },
+        {
+          "name": "keyword.other.geisha",
+          "match": "\\b(?:def|let|in|type|data|concept|instance|forall|mod|use|open)\\b"
+        },
+        {
+          "name": "storage.modifier.geisha",
+          "match": "\\b(?:pub|extern)\\b"
+        }
+      ]
+    },
+    "constants": {
+      "patterns": [
+        {
+          "name": "constant.language.boolean.geisha",
+          "match": "\\b(?:true|false)\\b"
+        },
+        {
+          "name": "constant.language.null.geisha",
+          "match": "\\b(?:Nil|None)\\b"
+        },
+        {
+          "name": "support.constant.constructor.geisha",
+          "match": "\\b(?:Cons|Some|Ok|Err)\\b"
+        },
+        {
+          "name": "variable.language.wildcard.geisha",
+          "match": "(?<![A-Za-z0-9_])_(?![A-Za-z0-9_])"
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.float.geisha",
+          "match": "(?<![A-Za-z0-9_])[0-9]+\\.[0-9]+(?:[eE][+-]?[0-9]+)?\\b"
+        },
+        {
+          "name": "constant.numeric.integer.geisha",
+          "match": "(?<![A-Za-z0-9_])[0-9]+\\b"
+        }
+      ]
+    },
+    "types": {
+      "patterns": [
+        {
+          "name": "support.type.builtin.geisha",
+          "match": "\\b(?:Void|Int|Int64|Float|Bool|Char|String|Ptr|List|Cell|MutArray|Option|Result|Vec|StrMap|IntMap|Interner|StringBuf|AtomicInt|MVar|Chan|Task|Actor)\\b"
+        },
+        {
+          "name": "support.class.concept.builtin.geisha",
+          "match": "\\b(?:Add|Sub|Mul|Div|Rem|Neg|BitAnd|BitOr|BitXor|BitNot|Shl|Shr|Ushr|Eq|Ord|Send)\\b"
+        },
+        {
+          "name": "entity.name.type.geisha",
+          "match": "\\b[A-Z][A-Za-z0-9_]*\\b"
+        }
+      ]
+    },
+    "functions": {
+      "patterns": [
+        {
+          "name": "support.function.builtin.geisha",
+          "match": "\\b(?:printLn|putNumber|putFloat|putChar|cellNew|cellGet|cellSet|arrayNew|arrayLen|arrayGet|arraySet|bitAnd|bitOr|bitXor|bitNot|bitShl|bitShr|bitUshr|bitAnd64|bitOr64|bitXor64|bitNot64|bitShl64|bitShr64|bitUshr64|charToInt|intToChar|intToI64|i64ToInt|floatToBits64|bits64ToFloat|intToFloat|floatToInt|strLen|strByteAt|strSlice|strConcat|strFromBytes|ptrNull|ptrIsNull|ptrAllocBytes|ptrByteAt|ptrSetByte|ptrToString|sysArgc|sysArgv|__conc[A-Za-z0-9_]+)\\b"
+        },
+        {
+          "comment": "Operator section / first-class operator value: `(+)`, `(~)`, `(|>)`, `(<+>)`",
+          "match": "(\\()([!#$%&*+\\-/:<=>?@\\\\^|~]+)(\\))",
+          "captures": {
+            "1": { "name": "punctuation.section.parens.begin.geisha" },
+            "2": { "name": "entity.name.function.operator.geisha" },
+            "3": { "name": "punctuation.section.parens.end.geisha" }
+          }
+        },
+        {
+          "comment": "Qualified function call: `mod.fn(`",
+          "match": "(\\.)([a-z_][A-Za-z0-9_]*)\\s*(?=\\()",
+          "captures": {
+            "1": { "name": "punctuation.accessor.dot.geisha" },
+            "2": { "name": "entity.name.function.call.geisha" }
+          }
+        },
+        {
+          "comment": "Direct function call: `fn(`",
+          "match": "\\b([a-z_][A-Za-z0-9_]*)\\s*(?=\\()",
+          "captures": {
+            "1": { "name": "entity.name.function.call.geisha" }
+          }
+        }
+      ]
+    },
+    "members": {
+      "patterns": [
+        {
+          "comment": "Struct field access or module item projection: `.field`",
+          "match": "(\\.)([a-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": { "name": "punctuation.accessor.dot.geisha" },
+            "2": { "name": "variable.other.property.geisha" }
+          }
+        },
+        {
+          "comment": "Typed parameter, struct field declaration/initializer, or forward signature: `name:`",
+          "match": "\\b([a-z_][A-Za-z0-9_]*)\\s*(:)(?![!#$%&*+\\-/:<=>?@\\\\^|~])",
+          "captures": {
+            "1": { "name": "variable.other.member.geisha" },
+            "2": { "name": "keyword.operator.type.annotation.geisha" }
+          }
+        }
+      ]
+    },
+    "operators": {
+      "patterns": [
+        {
+          "comment": "Postfix `Result` early-return `?` operator",
+          "name": "keyword.operator.try.geisha",
+          "match": "\\?(?![?>=:])"
+        },
+        {
+          "name": "keyword.operator.fat-arrow.geisha",
+          "match": "(?<![!#$%&*+\\-/:<=>?@\\\\^|~])=>(?![!#$%&*+\\-/:<=>?@\\\\^|~])"
+        },
+        {
+          "name": "keyword.operator.arrow.geisha",
+          "match": "(?<![!#$%&*+\\-/:<=>?@\\\\^|~])->(?![!#$%&*+\\-/:<=>?@\\\\^|~])"
+        },
+        {
+          "name": "keyword.operator.logical.geisha",
+          "match": "&&|\\|\\||(?<![!#$%&*+\\-/:<=>?@\\\\^|~])!(?![!#$%&*+\\-/:<=>?@\\\\^|~])"
+        },
+        {
+          "name": "keyword.operator.comparison.geisha",
+          "match": "(?<![!#$%&*+\\-/:<=>?@\\\\^|~])(?:==|!=|<=|>=|<|>)(?![!#$%&*+\\-/:<=>?@\\\\^|~])"
+        },
+        {
+          "name": "keyword.operator.bitwise.geisha",
+          "match": "(?<![!#$%&*+\\-/:<=>?@\\\\^|~])(?:>>>|<<|>>|\\^|~|&|\\|)(?![!#$%&*+\\-/:<=>?@\\\\^|~])"
+        },
+        {
+          "name": "keyword.operator.assignment.geisha",
+          "match": "(?<![!#$%&*+\\-/:<=>?@\\\\^|~])=(?![!#$%&*+\\-/:<=>?@\\\\^|~])"
+        },
+        {
+          "name": "keyword.operator.type.annotation.geisha",
+          "match": "(?<![!#$%&*+\\-/:<=>?@\\\\^|~]):(?![!#$%&*+\\-/:<=>?@\\\\^|~])"
+        },
+        {
+          "name": "keyword.operator.arithmetic.geisha",
+          "match": "(?<![!#$%&*+\\-/:<=>?@\\\\^|~])[+\\-*/%](?![!#$%&*+\\-/:<=>?@\\\\^|~])"
+        },
+        {
+          "comment": "Custom Scala/Swift-style symbolic operators (`|>`, `::`, `<+>`, `+:`, etc.)",
+          "name": "keyword.operator.custom.geisha",
+          "match": "(?:(?!/[/*])[!#$%&*+\\-/:<=>?@\\\\^|~])+"
+        }
+      ]
+    },
+    "punctuation": {
+      "patterns": [
+        {
+          "name": "punctuation.section.parens.unit.geisha",
+          "match": "\\(\\)"
+        },
+        {
+          "name": "punctuation.section.braces.begin.geisha",
+          "match": "\\{"
+        },
+        {
+          "name": "punctuation.section.braces.end.geisha",
+          "match": "\\}"
+        },
+        {
+          "name": "punctuation.section.brackets.begin.geisha",
+          "match": "\\["
+        },
+        {
+          "name": "punctuation.section.brackets.end.geisha",
+          "match": "\\]"
+        },
+        {
+          "name": "punctuation.section.parens.begin.geisha",
+          "match": "\\("
+        },
+        {
+          "name": "punctuation.section.parens.end.geisha",
+          "match": "\\)"
+        },
+        {
+          "name": "punctuation.separator.comma.geisha",
+          "match": ","
+        },
+        {
+          "name": "punctuation.terminator.statement.geisha",
+          "match": ";"
+        },
+        {
+          "name": "punctuation.accessor.dot.geisha",
+          "match": "\\."
+        }
+      ]
+    },
+    "identifiers": {
+      "patterns": [
+        {
+          "name": "variable.other.geisha",
+          "match": "\\b[a-z_][A-Za-z0-9_]*\\b"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "name": "geisha-tmlanguage",
+  "displayName": "Geisha",
+  "description": "TextMate syntax highlighting grammar and language configuration for the Geisha programming language (.gsa)",
+  "version": "0.1.0",
+  "publisher": "geisha-lang",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/geisha-lang/geisha.tmLanguage.git"
+  },
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "geisha",
+        "aliases": [
+          "Geisha",
+          "geisha"
+        ],
+        "extensions": [
+          ".gsa"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "geisha",
+        "scopeName": "source.geisha",
+        "path": "./syntaxes/geisha.tmLanguage.json"
+      }
+    ]
+  }
+}

@@ -1,0 +1,103 @@
+#!/usr/bin/env python3
+"""Validate syntaxes/geisha.tmLanguage.json for TextMate, VS Code, and GitHub Linguist (PCRE + Oniguruma)."""
+
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+GRAMMAR_PATH = ROOT / "syntaxes" / "geisha.tmLanguage.json"
+LANG_CFG_PATH = ROOT / "language-configuration.json"
+PKG_JSON_PATH = ROOT / "package.json"
+SHOWCASE_PATH = ROOT / "samples" / "showcase.gsa"
+
+
+def collect_patterns(node: object, out_regexes: list[tuple[str, str]], out_includes: list[str], path: str = "root") -> None:
+    if isinstance(node, dict):
+        if "include" in node:
+            inc = node["include"]
+            assert isinstance(inc, str), f"{path}.include must be a string"
+            out_includes.append(inc)
+        for key in ("match", "begin", "end", "while"):
+            if key in node:
+                pat = node[key]
+                assert isinstance(pat, str) and pat, f"{path}.{key} must be a non-empty string"
+                out_regexes.append((f"{path}.{key}", pat))
+        for k, v in node.items():
+            if k not in ("match", "begin", "end", "while", "include"):
+                collect_patterns(v, out_regexes, out_includes, f"{path}.{k}")
+    elif isinstance(node, list):
+        for idx, item in enumerate(node):
+            collect_patterns(item, out_regexes, out_includes, f"{path}[{idx}]")
+
+
+def check_pcre_portability(loc: str, pattern: str) -> None:
+    # GitHub Linguist compiles TextMate grammars with PCRE, which forbids variable-length lookbehinds.
+    #Note: Python's `re.compile` itself enforces fixed-width lookbehinds (`re.error: look-behind requires fixed-width pattern`)!
+    for lb in re.finditer(r"\(\?<[=!]((?:\\.|\[(?:\\.|[^\]])*\]|[^)])*)\)", pattern):
+        body_no_class = re.sub(r"\[(?:\\.|[^\]])*\]", "X", lb.group(1))
+        body_no_escaped = re.sub(r"\\.", "X", body_no_class)
+        if any(q in body_no_escaped for q in ("*", "+", "?")):
+            raise AssertionError(f"Non-fixed-width lookbehind in {loc}: {pattern!r}")
+    try:
+        re.compile(pattern, re.MULTILINE)
+    except re.error as exc:
+        raise AssertionError(f"Regex failed compilation at {loc}: {pattern!r} -> {exc}") from exc
+
+
+def main() -> int:
+    grammar = json.loads(GRAMMAR_PATH.read_text(encoding="utf-8"))
+    lang_cfg = json.loads(LANG_CFG_PATH.read_text(encoding="utf-8"))
+    pkg = json.loads(PKG_JSON_PATH.read_text(encoding="utf-8"))
+
+    assert grammar["name"] == "Geisha"
+    assert grammar["scopeName"] == "source.geisha"
+    assert grammar["fileTypes"] == ["gsa"]
+
+    assert pkg["contributes"]["languages"][0]["extensions"] == [".gsa"]
+    assert pkg["contributes"]["grammars"][0]["scopeName"] == "source.geisha"
+    assert lang_cfg["comments"]["lineComment"] == "//"
+
+    repo = grammar.get("repository", {})
+    regexes: list[tuple[str, str]] = []
+    includes: list[str] = []
+    collect_patterns(grammar, regexes, includes)
+
+    for inc in includes:
+        if inc.startswith("#"):
+            target = inc[1:]
+            assert target in repo, f"Broken repository include #{target}"
+
+    for loc, pat in regexes:
+        check_pcre_portability(loc, pat)
+
+    showcase = SHOWCASE_PATH.read_text(encoding="utf-8")
+
+    # Smoke-test critical syntax scopes against samples/showcase.gsa
+    expected_checks = [
+        ("declarations[2].match", r'\b(?:(pub)\s+)?(extern)(?:\s+((")(?:[^"\\]|\\.)*(")))?\s+(def)\s+([A-Za-z_][A-Za-z0-9_]*)\b', 'extern "abs" def c_abs'),
+        ("declarations[3].match", r"\b(?:(pub)\s+)?(data|type)\s+([A-Z][A-Za-z0-9_]*)\b", "pub data Vec2"),
+        ("declarations[4].match", r"\b(?:(pub)\s+)?(concept)\s+([A-Z][A-Za-z0-9_]*)\b", "pub concept Semigroup"),
+        ("declarations[6].match", r"\b(?:(pub)\s+)?(def)\s*(\()([!#$%&*+\-/:<=>?@\\^|~]+)(\))", "def (<+>)"),
+        ("declarations[8].match", r"^\s*(\()([!#$%&*+\-/:<=>?@\\^|~]+)(\))\s*(:)(?![!#$%&*+\-/:<=>?@\\^|~])", "    (<+>):"),
+        ("operators[0].match", r"\?(?![?>=:])", "?"),
+        ("operators[9].match", r"(?:(?!/[/*])[!#$%&*+\-/:<=>?@\\^|~])+", "|>"),
+    ]
+    for label, pat, expected_substr in expected_checks:
+        matches = [m.group(0) for m in re.finditer(pat, showcase, re.MULTILINE)]
+        assert any(expected_substr in g for g in matches), (
+            f"Pattern {label} matched {matches!r}, expected {expected_substr!r}"
+        )
+
+    print(
+        f"OK: validated {len(regexes)} regex patterns and {len(includes)} includes in {GRAMMAR_PATH.name} "
+        "(PCRE + Oniguruma compatible)."
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,65 @@
+// Representative Geisha (`.gsa`) showcase module exercising ADTs, struct fields,
+// open Concepts & Instances, custom Scala/Swift-style symbolic operators, `Result` `?`
+// early-return propagation, C `extern` FFI, and `Send`-checked concurrency.
+
+use std.option.{Option, Some, None}
+use std.result.{Result, Ok, Err}
+use std.list.listFold
+use std.str.{intToStr, parseInt, floatToHex16}
+use std.task.{spawn, await}
+
+extern "abs" def c_abs(n: Int): Int
+
+pub data Vec2 {
+    MkVec2 { vx: Int, vy: Int },
+}
+
+pub concept Semigroup a {
+    (<+>): (a, a) -> a
+}
+
+instance Add Vec2 {
+    def (+)(a, b) = MkVec2 { vx: a.vx + b.vx, vy: a.vy + b.vy }
+}
+
+instance Eq Vec2 {
+    def (==)(a, b) = a.vx == b.vx && a.vy == b.vy
+}
+
+instance Semigroup Int {
+    def (<+>)(x, y) = x + y
+}
+
+pub def (|>)(x: a, f: a -> b): b = f(x)
+
+pub def (::)(head: a, tail: List a): List a = Cons(head, tail)
+
+def parsePair(rawX: String, rawY: String): Result Vec2 String = {
+    let x = parseInt(rawX)?;
+    let y = parseInt(rawY)?;
+    Ok(MkVec2 { vx: c_abs(x), vy: y })
+}
+
+def dotNorm(v: Vec2): Int = match v {
+    MkVec2 { vx: x, vy: y } if (x == y) -> x * 2,
+    MkVec2 { vx, vy } -> vx + vy,
+}
+
+pub def main(): Void = {
+    let origin = MkVec2 { vx: 0, vy: 0 };
+    let parsed = match parsePair("-12", "30") {
+        Ok(v) -> v,
+        Err(_) -> origin,
+    };
+    let nums = 10 :: 20 :: 12 :: Nil;
+    let folded = listFold(nums, 0, (<+>));
+    let worker = spawn(() -> (folded |> (n) -> n + dotNorm(parsed)));
+    let mask = (~0) >>> 28;
+    let hexPi = floatToHex16(3.125);
+    let ch = '\n';
+    if (parsed == MkVec2 { vx: 12, vy: 30 } && ch == '\n') {
+        printLn(intToStr(await(worker) + mask) + "|" + hexPi)
+    } else {
+        printLn("unreachable")
+    }
+}
