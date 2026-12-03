@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate syntaxes/geisha.tmLanguage.json for TextMate, VS Code, and GitHub Linguist (PCRE + Oniguruma)."""
+"""Validate syntaxes/sidra.tmLanguage.json for TextMate, VS Code, and GitHub Linguist (PCRE + Oniguruma)."""
 
 from __future__ import annotations
 
@@ -9,10 +9,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-GRAMMAR_PATH = ROOT / "syntaxes" / "geisha.tmLanguage.json"
+GRAMMAR_PATH = ROOT / "syntaxes" / "sidra.tmLanguage.json"
 LANG_CFG_PATH = ROOT / "language-configuration.json"
 PKG_JSON_PATH = ROOT / "package.json"
-SHOWCASE_PATH = ROOT / "samples" / "showcase.gsa"
+SHOWCASE_PATH = ROOT / "samples" / "showcase.sdr"
 
 
 def collect_patterns(node: object, out_regexes: list[tuple[str, str]], out_includes: list[str], path: str = "root") -> None:
@@ -53,12 +53,12 @@ def main() -> int:
     lang_cfg = json.loads(LANG_CFG_PATH.read_text(encoding="utf-8"))
     pkg = json.loads(PKG_JSON_PATH.read_text(encoding="utf-8"))
 
-    assert grammar["name"] == "Geisha"
-    assert grammar["scopeName"] == "source.geisha"
-    assert grammar["fileTypes"] == ["gsa"]
+    assert grammar["name"] == "Sidra"
+    assert grammar["scopeName"] == "source.sidra"
+    assert grammar["fileTypes"] == ["sdr"]
 
-    assert pkg["contributes"]["languages"][0]["extensions"] == [".gsa"]
-    assert pkg["contributes"]["grammars"][0]["scopeName"] == "source.geisha"
+    assert pkg["contributes"]["languages"][0]["extensions"] == [".sdr"]
+    assert pkg["contributes"]["grammars"][0]["scopeName"] == "source.sidra"
     assert lang_cfg["comments"]["lineComment"] == "//"
 
     repo = grammar.get("repository", {})
@@ -76,7 +76,7 @@ def main() -> int:
 
     showcase = SHOWCASE_PATH.read_text(encoding="utf-8")
 
-    # Smoke-test critical syntax scopes against samples/showcase.gsa
+    # Smoke-test critical syntax scopes against samples/showcase.sdr
     expected_checks = [
         ("declarations[2].match", r'\b(?:(pub)\s+)?(extern)(?:\s+((")(?:[^"\\]|\\.)*(")))?\s+(def)\s+([A-Za-z_][A-Za-z0-9_]*)\b', 'extern "abs" def c_abs'),
         ("declarations[3].match", r"\b(?:(pub)\s+)?(data|type)\s+([A-Z][A-Za-z0-9_]*)\b", "pub data Vec2"),

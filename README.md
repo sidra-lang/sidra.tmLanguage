@@ -1,12 +1,12 @@
-# geisha.tmLanguage
+# sidra.tmLanguage
 
-TextMate syntax highlighting grammar (`source.geisha`) and editor language configuration for the **Geisha** programming language (`.gsa`), compatible with **GitHub Linguist**, **VS Code**, **TextMate 2**, **Sublime Text**, and **Shiki / Starry Night**.
+TextMate syntax highlighting grammar (`source.sidra`) and editor language configuration for the **Sidra** programming language (`.sdr`), compatible with **GitHub Linguist**, **VS Code**, **TextMate 2**, **Sublime Text**, and **Shiki / Starry Night**.
 
 ## Highlights
 
-- **Canonical extension & scope**: `.gsa` (`scopeName`: `source.geisha`)
+- **Canonical extension & scope**: `.sdr` (`scopeName`: `source.sidra`)
 - **PCRE + Oniguruma portable**: Every pattern uses fixed-width lookbehinds and portable regex syntax so it compiles cleanly under both GitHub Linguist's PCRE grammar compiler and VS Code / TextMate's Oniguruma engine.
-- **Full Geisha language coverage**:
+- **Full Sidra language coverage**:
   - Module system (`mod`, `pub mod`, `use`, `pub use`, `open`, `as`)
   - Algebraic data types (`data`), type aliases (`type`), open `concept` & `instance` declarations, `forall ... =>` schemes
   - Symbolic operator definitions (`def (<+>)(...)`), forward signatures (`(<+>): ...`), and first-class operator sections (`(+)`, `(~)`, `(|>)`)
@@ -18,10 +18,10 @@ TextMate syntax highlighting grammar (`source.geisha`) and editor language confi
 
 | Path | Description |
 | --- | --- |
-| `syntaxes/geisha.tmLanguage.json` | Canonical TextMate grammar (`source.geisha`) |
+| `syntaxes/sidra.tmLanguage.json` | Canonical TextMate grammar (`source.sidra`) |
 | `language-configuration.json` | Bracket matching, auto-closing pairs, comment toggling, and indentation rules |
 | `package.json` | Ready-to-install VS Code / VSCodium / Cursor / Antigravity extension manifest |
-| `samples/showcase.gsa` | Runnable, representative Geisha sample module (suitable for Linguist `samples/Geisha/`) |
+| `samples/showcase.sdr` | Runnable, representative Sidra sample module (suitable for Linguist `samples/Sidra/`) |
 | `tests/validate_grammar.py` | Schema, `#repository` link, and PCRE/Oniguruma regex portability validator |
 
 ## Local Usage (VS Code / Cursor / Antigravity)
@@ -29,30 +29,30 @@ TextMate syntax highlighting grammar (`source.geisha`) and editor language confi
 Symlink or copy this repository into your editor's extensions directory:
 
 ```sh
-ln -s "$(pwd)" ~/.vscode/extensions/geisha-lang.geisha-tmlanguage-0.1.0
+ln -s "$(pwd)" ~/.vscode/extensions/sidra-lang.sidra-tmlanguage-0.1.0
 ```
 
-Reload the window and open any `.gsa` file.
+Reload the window and open any `.sdr` file.
 
 ## GitHub Linguist Integration Reference
 
-When submitting Geisha to [`github-linguist/linguist`](https://github.com/github-linguist/linguist):
+When submitting Sidra to [`github-linguist/linguist`](https://github.com/github-linguist/linguist):
 
 1. Add the `languages.yml` entry:
    ```yaml
-   Geisha:
+   Sidra:
      type: programming
      color: "#d94f70"
      extensions:
-     - ".gsa"
-     tm_scope: source.geisha
+     - ".sdr"
+     tm_scope: source.sidra
      ace_mode: text
    ```
 2. Register this grammar repository:
    ```sh
-   script/add-grammar https://github.com/geisha-lang/geisha.tmLanguage
+   script/add-grammar https://github.com/sidra-lang/sidra.tmLanguage
    ```
-3. Copy `samples/showcase.gsa` (and a module from [`geisha-lang/geisha.gsa`](https://github.com/geisha-lang/geisha.gsa)) into `samples/Geisha/`.
+3. Copy `samples/showcase.sdr` (and a module from [`sidra-lang/sidra.sdr`](https://github.com/sidra-lang/sidra.sdr)) into `samples/Sidra/`.
 
 ## Validation
 

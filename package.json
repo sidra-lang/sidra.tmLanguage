@@ -1,13 +1,13 @@
 {
-  "name": "geisha-tmlanguage",
-  "displayName": "Geisha",
-  "description": "TextMate syntax highlighting grammar and language configuration for the Geisha programming language (.gsa)",
+  "name": "sidra-tmlanguage",
+  "displayName": "Sidra",
+  "description": "TextMate syntax highlighting grammar and language configuration for the Sidra programming language (.sdr)",
   "version": "0.1.0",
-  "publisher": "geisha-lang",
+  "publisher": "sidra-lang",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/geisha-lang/geisha.tmLanguage.git"
+    "url": "https://github.com/sidra-lang/sidra.tmLanguage.git"
   },
   "engines": {
     "vscode": "^1.75.0"
@@ -18,22 +18,22 @@
   "contributes": {
     "languages": [
       {
-        "id": "geisha",
+        "id": "sidra",
         "aliases": [
-          "Geisha",
-          "geisha"
+          "Sidra",
+          "sidra"
         ],
         "extensions": [
-          ".gsa"
+          ".sdr"
         ],
         "configuration": "./language-configuration.json"
       }
     ],
     "grammars": [
       {
-        "language": "geisha",
-        "scopeName": "source.geisha",
-        "path": "./syntaxes/geisha.tmLanguage.json"
+        "language": "sidra",
+        "scopeName": "source.sidra",
+        "path": "./syntaxes/sidra.tmLanguage.json"
       }
     ]
   }

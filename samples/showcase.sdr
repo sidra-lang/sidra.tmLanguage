@@ -1,4 +1,4 @@
-// Representative Geisha (`.gsa`) showcase module exercising ADTs, struct fields,
+// Representative Sidra (`.sdr`) showcase module exercising ADTs, struct fields,
 // open Concepts & Instances, custom Scala/Swift-style symbolic operators, `Result` `?`
 // early-return propagation, C `extern` FFI, and `Send`-checked concurrency.
 
