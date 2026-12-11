@@ -1,64 +1,108 @@
-// Representative Sidra (`.sdr`) showcase module exercising ADTs, struct fields,
-// open Concepts & Instances, custom Scala/Swift-style symbolic operators, `Result` `?`
-// early-return propagation, C `extern` FFI, and `Send`-checked concurrency.
+#!/usr/bin/env -S sidra run
+//! Representative Sidra (`.sdr`) showcase module exercising ADTs, opaque types,
+//! Generic deriving, open Concepts & Instances, `cell`/`@`/`<-`, `for`/`while` loops,
+//! `verified def` contracts, `?` early return, C `extern` FFI, and `Send` concurrency.
 
-use std.option.{Option, Some, None}
-use std.result.{Result, Ok, Err}
-use std.list.listFold
-use std.str.{intToStr, parseInt, floatToHex16}
-use std.task.{spawn, await}
+use std.control.{(|>), foldl}
+use std.str.{intToStr, parseInt, floatToStr}
+use std.conc.{spawn, await}
 
 extern "abs" def c_abs(n: Int): Int
 
-pub data Vec2 {
-    MkVec2 { vx: Int, vy: Int },
+/// 2D integer vector with zero-keyword Generic deriving (`Eq`, `Ord`).
+pub data Vec2 : Eq, Ord {
+    vx: Int,
+    vy: Int,
+}
+
+/// Opaque bounded counter enforcing a non-negative invariant.
+pub opaque data Counter {
+    value: Int,
+}
+
+/// C ABI value struct passed by value across `extern` boundaries.
+pub extern data CPoint {
+    px: Float32,
+    py: Float32,
 }
 
 pub concept Semigroup a {
-    (<+>): (a, a) -> a
+    def (<+>)(x: a, y: a): a
 }
 
-instance Add Vec2 {
-    def (+)(a, b) = MkVec2 { vx: a.vx + b.vx, vy: a.vy + b.vy }
-}
-
-instance Eq Vec2 {
-    def (==)(a, b) = a.vx == b.vx && a.vy == b.vy
+instance Add Vec2 Vec2 Vec2 {
+    def (+)(a: Vec2, b: Vec2): Vec2 = Vec2 { vx: a.vx + b.vx, vy: a.vy + b.vy }
 }
 
 instance Semigroup Int {
-    def (<+>)(x, y) = x + y
+    def (<+>)(x: Int, y: Int): Int = x + y
 }
 
-pub def (|>)(x: a, f: a -> b): b = f(x)
+/// Clamp `x` into `[lo, hi]` with SMT-verifiable contracts (`sidra verify`).
+pub verified def clamp(x: Int, lo: Int, hi: Int): Int
+    requires lo <= hi
+    ensures r -> r >= lo && r <= hi
+    ensures r -> (x >= lo && x <= hi) ==> r == x
+= if (x < lo) lo else if (x > hi) hi else x
 
-pub def (::)(head: a, tail: List a): List a = Cons(head, tail)
+/// Sum positive entries using `cell`/`@`/`<-`, `for ... in`, and `continue`/`break`.
+pub def sumPositive(xs: List Int): Int = {
+    let acc = cell 0;
+    for x in xs {
+        if (x < 0) continue;
+        if (x == 0) break;
+        acc <- @acc + x
+    };
+    @acc
+}
+
+/// Loop contract with `invariant` and `decreases`.
+pub verified def sumTo(n: Int): Int
+    requires n >= 0 && n <= 1_000_000
+    ensures r -> r >= 0
+= {
+    let acc = cell 0;
+    let i = cell 0;
+    while (@i < n)
+        invariant @i >= 0 && @i <= n && @acc >= 0 && @acc <= @i * n
+        decreases n - @i
+    {
+        acc <- @acc + @i;
+        i <- @i + 1
+    };
+    @acc
+}
 
 def parsePair(rawX: String, rawY: String): Result Vec2 String = {
     let x = parseInt(rawX)?;
     let y = parseInt(rawY)?;
-    Ok(MkVec2 { vx: c_abs(x), vy: y })
+    Ok(Vec2 { vx: c_abs(x), vy: y })
 }
 
 def dotNorm(v: Vec2): Int = match v {
-    MkVec2 { vx: x, vy: y } if (x == y) -> x * 2,
-    MkVec2 { vx, vy } -> vx + vy,
+    Vec2 { vx: x, vy: y } if (x == y) -> x * 2,
+    Vec2 { vx, vy } -> vx + vy,
 }
 
 pub def main(): Void = {
-    let origin = MkVec2 { vx: 0, vy: 0 };
+    let origin = Vec2 { vx: 0, vy: 0 };
     let parsed = match parsePair("-12", "30") {
-        Ok(v) -> v,
+        Ok(v) -> Vec2 { ..v, vx: clamp(v.vx, 0, 100) },
         Err(_) -> origin,
     };
-    let nums = 10 :: 20 :: 12 :: Nil;
-    let folded = listFold(nums, 0, (<+>));
-    let worker = spawn(() -> (folded |> (n) -> n + dotNorm(parsed)));
-    let mask = (~0) >>> 28;
-    let hexPi = floatToHex16(3.125);
+    let nums = [10, 20, -5, 12, 0, 99];
+    let folded = foldl(nums, 0, (<+>));
+    let posSum = sumPositive(nums);
+    let worker = spawn(() -> (folded |> (n) -> n + dotNorm(parsed) + posSum));
+    let hexMask = 0xFF_00i64 & (~0);
+    let bits = 0b1010_0101i32;
+    let perm = 0o644;
+    let pt = CPoint { px: 1.5f32, py: 2.25e+1f32 };
+    let scale = 3_000.125;
     let ch = '\n';
-    if (parsed == MkVec2 { vx: 12, vy: 30 } && ch == '\n') {
-        printLn(intToStr(await(worker) + mask) + "|" + hexPi)
+    let _ = (hexMask, bits, perm, pt, Counter { value: sumTo(5) });
+    if (parsed == Vec2 { vx: 12, vy: 30 } && ch == '\n') {
+        printLn(intToStr(await(worker)) + "|" + floatToStr(scale))
     } else {
         printLn("unreachable")
     }

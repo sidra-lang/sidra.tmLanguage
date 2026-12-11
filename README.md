@@ -4,15 +4,15 @@ TextMate syntax highlighting grammar (`source.sidra`) and editor language config
 
 ## Highlights
 
-- **Canonical extension & scope**: `.sdr` (`scopeName`: `source.sidra`)
-- **PCRE + Oniguruma portable**: Every pattern uses fixed-width lookbehinds and portable regex syntax so it compiles cleanly under both GitHub Linguist's PCRE grammar compiler and VS Code / TextMate's Oniguruma engine.
+- **Canonical extension & scope**: `.sdr` (`scopeName`: `source.sidra`, `firstLineMatch` for `#!/usr/bin/env -S sidra run`)
+- **PCRE + Oniguruma portable**: Every pattern uses fixed-width lookbehinds and portable regex syntax so it compiles cleanly under both GitHub Linguist's PCRE grammar compiler and VS Code / TextMate / Shiki's Oniguruma engine.
 - **Full Sidra language coverage**:
-  - Module system (`mod`, `pub mod`, `use`, `pub use`, `open`, `as`)
-  - Algebraic data types (`data`), type aliases (`type`), open `concept` & `instance` declarations, `forall ... =>` schemes
-  - Symbolic operator definitions (`def (<+>)(...)`), forward signatures (`(<+>): ...`), and first-class operator sections (`(+)`, `(~)`, `(|>)`)
-  - Scala/Swift-style custom symbolic operators (`|>`, `::`, `<+>`, `+:`, etc.), bitwise shifts (`<<`, `>>`, `>>>`), and postfix `Result` `?` error propagation
-  - C `extern "..." def` FFI declarations, built-in types (`Int`, `Int64`, `Float`, `String`, `Cell`, `MutArray`, `Task`, `Chan`, `MVar`, `Actor`, ...), `Send` concurrency marker, and runtime intrinsics
-  - Strings, character literals, escape validation, floats/integers, and `//` & `/* ... */` comments
+  - Path-as-module imports (`use`, `pub use`, `as`), `pub opaque data`, `data` / `type`, open `concept` & `instance` declarations, and Generic deriving (`: Eq, Ord`)
+  - Mutable cells (`cell`, `@`, `<-`), loops (`for ... in`, `while`, `break`, `continue`), record update / rest (`..`), and postfix `Result`/`Option` `?` propagation
+  - SMT contract verification (`verified def`, `requires`, `ensures`, `invariant`, `decreases`, `forall`, `exists`, `==>`, `<==>`, `assert`, `assume`, `old`)
+  - C FFI (`extern [ptr] [noalloc] ["sym"] def`, `extern data`, `extern init[(prio)] def`), closure/region modes (`$Scoped`, `$Shared`, `$Local`), and built-in types (`Int`, `Int32`, `Int64`, `UInt16`, `Float`, `Float32`, `Ptr`, `ForeignPtr`, `ScopedPtr`, `GCHandle`, `CFnPtr`, `Simd`, `Mask`, `CArray`, `Cell`, `MutArray`, `ImmArray`, `Vec`, `Map`, `Bytes`, `Task`, `Chan`, `MVar`, `Actor`, ...)
+  - Symbolic operator definitions (`def (<+>)(...)`), operator sections (`(+)`, `(~)`, `(|>)`), pipeline `|>`, bitwise shifts (`<<`, `>>`, `>>>`), and custom symbolic operators
+  - Radix & suffixed numeric literals (`0x`, `0o`, `0b`, `_` separators, `i32`/`i64`/`f32` suffixes), strings, char literals, escape validation, Unix shebangs (`#!`), `///`/`//!` doc comments, `//` line comments, and `/* ... */` block comments
 
 ## Repository Layout
 
@@ -22,7 +22,7 @@ TextMate syntax highlighting grammar (`source.sidra`) and editor language config
 | `language-configuration.json` | Bracket matching, auto-closing pairs, comment toggling, and indentation rules |
 | `package.json` | Ready-to-install VS Code / VSCodium / Cursor / Antigravity extension manifest |
 | `samples/showcase.sdr` | Runnable, representative Sidra sample module (suitable for Linguist `samples/Sidra/`) |
-| `tests/validate_grammar.py` | Schema, `#repository` link, and PCRE/Oniguruma regex portability validator |
+| `tests/validate_grammar.py` | Schema, `#repository` link, contextual keyword, and PCRE/Oniguruma regex portability validator |
 
 ## Local Usage (VS Code / Cursor / Antigravity)
 

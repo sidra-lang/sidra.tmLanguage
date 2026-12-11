@@ -5,11 +5,14 @@
   "fileTypes": [
     "sdr"
   ],
+  "firstLineMatch": "^#!.*\\bsidra\\b",
   "patterns": [
+    { "include": "#shebang" },
     { "include": "#comments" },
     { "include": "#strings" },
     { "include": "#characters" },
     { "include": "#declarations" },
+    { "include": "#modes" },
     { "include": "#keywords" },
     { "include": "#constants" },
     { "include": "#numbers" },
@@ -21,8 +24,27 @@
     { "include": "#identifiers" }
   ],
   "repository": {
+    "shebang": {
+      "name": "comment.line.number-sign.shebang.sidra",
+      "match": "\\A#!.*$"
+    },
     "comments": {
       "patterns": [
+        {
+          "comment": "Doc comments (`///` item docs and `//!` module docs)",
+          "name": "comment.line.documentation.sidra",
+          "begin": "///(?!/)|//!",
+          "beginCaptures": {
+            "0": { "name": "punctuation.definition.comment.documentation.sidra" }
+          },
+          "end": "$",
+          "patterns": [
+            {
+              "name": "keyword.codetag.notation.sidra",
+              "match": "\\b(?:TODO|FIXME|NOTE|HACK|XXX|SAFETY)\\b"
+            }
+          ]
+        },
         {
           "name": "comment.line.double-slash.sidra",
           "begin": "//",
@@ -38,6 +60,7 @@
           ]
         },
         {
+          "comment": "Non-nested block comments (`/* ... */`)",
           "name": "comment.block.sidra",
           "begin": "/\\*",
           "beginCaptures": {
@@ -104,85 +127,122 @@
     "declarations": {
       "patterns": [
         {
-          "comment": "Module declaration: `[pub] mod foo`",
-          "match": "\\b(?:(pub)\\s+)?(mod)\\s+([A-Za-z_][A-Za-z0-9_]*)\\b",
-          "captures": {
-            "1": { "name": "storage.modifier.visibility.sidra" },
-            "2": { "name": "keyword.control.module.sidra" },
-            "3": { "name": "entity.name.namespace.sidra" }
-          }
-        },
-        {
-          "comment": "Import / re-export declaration: `[pub] use ...` or `[pub] open ...`",
-          "match": "\\b(?:(pub)\\s+)?(use|open)\\b",
+          "comment": "Import / re-export declaration: `[pub] use ...`",
+          "match": "\\b(?:(pub)\\s+)?(use)\\b",
           "captures": {
             "1": { "name": "storage.modifier.visibility.sidra" },
             "2": { "name": "keyword.control.import.sidra" }
           }
         },
         {
-          "comment": "C FFI extern function declaration: `[pub] extern [\"sym\"] def name(...)`",
-          "match": "\\b(?:(pub)\\s+)?(extern)(?:\\s+((\")(?:[^\"\\\\]|\\\\.)*(\")))?\\s+(def)\\s+([A-Za-z_][A-Za-z0-9_]*)\\b",
+          "comment": "C ABI value struct declaration: `[pub] extern data CGPoint`",
+          "match": "\\b(?:(pub)\\s+)?(extern)\\s+(data)\\s+([A-Z][A-Za-z0-9_]*)\\b",
           "captures": {
             "1": { "name": "storage.modifier.visibility.sidra" },
             "2": { "name": "storage.modifier.extern.sidra" },
-            "3": { "name": "string.quoted.double.sidra" },
-            "4": { "name": "punctuation.definition.string.begin.sidra" },
-            "5": { "name": "punctuation.definition.string.end.sidra" },
-            "6": { "name": "keyword.other.def.sidra" },
-            "7": { "name": "entity.name.function.sidra" }
+            "3": { "name": "keyword.declaration.type.sidra" },
+            "4": { "name": "entity.name.type.sidra" }
           }
         },
         {
-          "comment": "Algebraic data type or type alias declaration: `[pub] data Foo` / `[pub] type Bar`",
-          "match": "\\b(?:(pub)\\s+)?(data|type)\\s+([A-Z][A-Za-z0-9_]*)\\b",
+          "comment": "Static constructor declaration: `[pub] extern init[(priority)] def setup`",
+          "match": "\\b(?:(pub)\\s+)?(extern)\\s+(init)(?:(\\()([0-9_]+)(\\)))?\\s+(def)\\s+([A-Za-z_][A-Za-z0-9_]*)\\b",
           "captures": {
             "1": { "name": "storage.modifier.visibility.sidra" },
-            "2": { "name": "keyword.other.type.sidra" },
+            "2": { "name": "storage.modifier.extern.sidra" },
+            "3": { "name": "storage.modifier.extern.sidra" },
+            "4": { "name": "punctuation.section.parens.begin.sidra" },
+            "5": { "name": "constant.numeric.integer.sidra" },
+            "6": { "name": "punctuation.section.parens.end.sidra" },
+            "7": { "name": "keyword.declaration.function.sidra" },
+            "8": { "name": "entity.name.function.sidra" }
+          }
+        },
+        {
+          "comment": "C FFI import, indirect fn-ptr call, or export: `[pub] extern [ptr|noalloc] [\"sym\"] def name`",
+          "match": "\\b(?:(pub)\\s+)?(extern)(?:\\s+(ptr|noalloc))?(?:\\s+(ptr|noalloc))?(?:\\s+((\")(?:[^\"\\\\]|\\\\.)*(\")))?\\s+(def)\\s+([A-Za-z_][A-Za-z0-9_]*)\\b",
+          "captures": {
+            "1": { "name": "storage.modifier.visibility.sidra" },
+            "2": { "name": "storage.modifier.extern.sidra" },
+            "3": { "name": "storage.modifier.extern.sidra" },
+            "4": { "name": "storage.modifier.extern.sidra" },
+            "5": { "name": "string.quoted.double.sidra" },
+            "6": { "name": "punctuation.definition.string.begin.sidra" },
+            "7": { "name": "punctuation.definition.string.end.sidra" },
+            "8": { "name": "keyword.declaration.function.sidra" },
+            "9": { "name": "entity.name.function.sidra" }
+          }
+        },
+        {
+          "comment": "Algebraic data type declaration: `[pub] [opaque] data Foo`",
+          "match": "\\b(?:(pub)\\s+)?(?:(opaque)\\s+)?(data)\\s+([A-Z][A-Za-z0-9_]*)\\b",
+          "captures": {
+            "1": { "name": "storage.modifier.visibility.sidra" },
+            "2": { "name": "storage.modifier.opaque.sidra" },
+            "3": { "name": "keyword.declaration.type.sidra" },
+            "4": { "name": "entity.name.type.sidra" }
+          }
+        },
+        {
+          "comment": "Type alias declaration: `[pub] type Bar`",
+          "match": "\\b(?:(pub)\\s+)?(type)\\s+([A-Z][A-Za-z0-9_]*)\\b",
+          "captures": {
+            "1": { "name": "storage.modifier.visibility.sidra" },
+            "2": { "name": "keyword.declaration.type.sidra" },
             "3": { "name": "entity.name.type.sidra" }
           }
         },
         {
-          "comment": "Concept declaration: `[pub] concept Eq a`",
+          "comment": "Unconstrained concept declaration: `[pub] concept Eq a`",
           "match": "\\b(?:(pub)\\s+)?(concept)\\s+([A-Z][A-Za-z0-9_]*)\\b",
           "captures": {
             "1": { "name": "storage.modifier.visibility.sidra" },
-            "2": { "name": "keyword.other.concept.sidra" },
+            "2": { "name": "keyword.declaration.concept.sidra" },
             "3": { "name": "entity.name.type.concept.sidra" }
           }
         },
         {
-          "comment": "Unconstrained instance declaration: `[pub] instance Eq Int`",
-          "match": "\\b(?:(pub)\\s+)?(instance)\\s+([A-Z][A-Za-z0-9_]*)\\b",
+          "comment": "Unconstrained instance declaration: `instance Eq Int`",
+          "match": "\\b(instance)\\s+([A-Z][A-Za-z0-9_]*)\\b",
           "captures": {
-            "1": { "name": "storage.modifier.visibility.sidra" },
-            "2": { "name": "keyword.other.instance.sidra" },
-            "3": { "name": "entity.name.type.concept.sidra" }
+            "1": { "name": "keyword.declaration.instance.sidra" },
+            "2": { "name": "entity.name.type.concept.sidra" }
           }
         },
         {
-          "comment": "Symbolic operator definition: `[pub] def (<+>)(...)`",
-          "match": "\\b(?:(pub)\\s+)?(def)\\s*(\\()([!#$%&*+\\-/:<=>?@\\\\^|~]+)(\\))",
+          "comment": "Symbolic operator definition: `[pub] [verified] def (<+>)(...)`",
+          "match": "\\b(?:(pub)\\s+)?(?:(verified)\\s+)?(def)\\s*(\\()((?:(?!/[/*])[!#$%&*+\\-/:<=>?@\\\\^|~])+)(\\))",
           "captures": {
             "1": { "name": "storage.modifier.visibility.sidra" },
-            "2": { "name": "keyword.other.def.sidra" },
-            "3": { "name": "punctuation.section.parens.begin.sidra" },
-            "4": { "name": "entity.name.function.operator.sidra" },
-            "5": { "name": "punctuation.section.parens.end.sidra" }
+            "2": { "name": "storage.modifier.verified.sidra" },
+            "3": { "name": "keyword.declaration.function.sidra" },
+            "4": { "name": "punctuation.section.parens.begin.sidra" },
+            "5": { "name": "entity.name.function.operator.sidra" },
+            "6": { "name": "punctuation.section.parens.end.sidra" }
           }
         },
         {
-          "comment": "Function or top-level value definition: `[pub] def foo`",
-          "match": "\\b(?:(pub)\\s+)?(def)\\s+([A-Za-z_][A-Za-z0-9_]*)\\b",
+          "comment": "Function or value definition: `[pub] [verified] def foo`",
+          "match": "\\b(?:(pub)\\s+)?(?:(verified)\\s+)?(def)\\s+([A-Za-z_][A-Za-z0-9_]*)\\b",
           "captures": {
             "1": { "name": "storage.modifier.visibility.sidra" },
-            "2": { "name": "keyword.other.def.sidra" },
-            "3": { "name": "entity.name.function.sidra" }
+            "2": { "name": "storage.modifier.verified.sidra" },
+            "3": { "name": "keyword.declaration.function.sidra" },
+            "4": { "name": "entity.name.function.sidra" }
           }
         },
         {
-          "comment": "Forward type signature or concept operator method signature: `(<+>): (a, a) -> a`",
-          "match": "^\\s*(\\()([!#$%&*+\\-/:<=>?@\\\\^|~]+)(\\))\\s*(:)(?![!#$%&*+\\-/:<=>?@\\\\^|~])",
+          "comment": "Constrained verified function header: `[pub] verified def (C a) => ...`",
+          "match": "\\b(?:(pub)\\s+)?(verified)\\s+(def)\\b",
+          "captures": {
+            "1": { "name": "storage.modifier.visibility.sidra" },
+            "2": { "name": "storage.modifier.verified.sidra" },
+            "3": { "name": "keyword.declaration.function.sidra" }
+          }
+        },
+        {
+          "comment": "Legacy forward operator signature: `(<+>): (a, a) -> a`",
+          "match": "^\\s*(\\()((?:(?!/[/*])[!#$%&*+\\-/:<=>?@\\\\^|~])+)(\\))\\s*(:)(?![!#$%&*+\\-/:<=>?@\\\\^|~])",
           "captures": {
             "1": { "name": "punctuation.section.parens.begin.sidra" },
             "2": { "name": "entity.name.function.operator.sidra" },
@@ -192,19 +252,64 @@
         }
       ]
     },
+    "modes": {
+      "patterns": [
+        {
+          "comment": "Closure & region modes (`$Scoped`, `$Shared`, `$Local`)",
+          "name": "storage.modifier.mode.sidra",
+          "match": "\\$(?:Scoped|Shared|Local)\\b"
+        }
+      ]
+    },
     "keywords": {
       "patterns": [
         {
+          "comment": "Contextual `for <pattern> in <iterable>` header (`in` is contextual, not reserved)",
+          "begin": "\\b(for)\\b",
+          "beginCaptures": {
+            "1": { "name": "keyword.control.loop.sidra" }
+          },
+          "end": "\\b(in)\\b|(?=$)",
+          "endCaptures": {
+            "1": { "name": "keyword.control.loop.sidra" }
+          },
+          "patterns": [
+            { "include": "#comments" },
+            { "include": "#strings" },
+            { "include": "#characters" },
+            { "include": "#constants" },
+            { "include": "#numbers" },
+            { "include": "#types" },
+            { "include": "#members" },
+            { "include": "#punctuation" },
+            { "include": "#identifiers" }
+          ]
+        },
+        {
           "name": "keyword.control.sidra",
-          "match": "\\b(?:if|else|while|match)\\b"
+          "match": "\\b(?:if|else|while|for|break|continue|match)\\b"
         },
         {
           "name": "keyword.control.import.alias.sidra",
           "match": "\\bas\\b"
         },
         {
-          "name": "keyword.other.sidra",
-          "match": "\\b(?:def|let|in|type|data|concept|instance|forall|mod|use|open)\\b"
+          "comment": "Contextual contract & verification clauses",
+          "name": "keyword.control.contract.sidra",
+          "match": "(?<!\\.)\\b(?:requires|ensures|invariant|decreases)\\b(?!\\s*[:=])"
+        },
+        {
+          "comment": "Contextual first-order quantifiers (`forall (i: Int) -> ...`, `exists (i: Int) -> ...`)",
+          "name": "keyword.other.quantifier.sidra",
+          "match": "(?<!\\.)\\bforall\\b(?!\\s*[:=])"
+        },
+        {
+          "name": "keyword.other.quantifier.sidra",
+          "match": "(?<!\\.)\\bexists\\b(?=\\s*(?:\\(|[a-z_][A-Za-z0-9_]*\\s*(?::|->)))"
+        },
+        {
+          "name": "keyword.declaration.sidra",
+          "match": "\\b(?:def|let|cell|type|data|concept|instance|use)\\b"
         },
         {
           "name": "storage.modifier.sidra",
@@ -235,12 +340,46 @@
     "numbers": {
       "patterns": [
         {
+          "name": "constant.numeric.hex.sidra",
+          "match": "(?<![A-Za-z0-9_])0[xX]_?[0-9A-Fa-f](?:_?[0-9A-Fa-f])*(i32|i64)?\\b",
+          "captures": {
+            "1": { "name": "storage.type.numeric.sidra" }
+          }
+        },
+        {
+          "name": "constant.numeric.octal.sidra",
+          "match": "(?<![A-Za-z0-9_])0[oO]_?[0-7](?:_?[0-7])*(i32|i64)?\\b",
+          "captures": {
+            "1": { "name": "storage.type.numeric.sidra" }
+          }
+        },
+        {
+          "name": "constant.numeric.binary.sidra",
+          "match": "(?<![A-Za-z0-9_])0[bB]_?[01](?:_?[01])*(i32|i64)?\\b",
+          "captures": {
+            "1": { "name": "storage.type.numeric.sidra" }
+          }
+        },
+        {
           "name": "constant.numeric.float.sidra",
-          "match": "(?<![A-Za-z0-9_])[0-9]+\\.[0-9]+(?:[eE][+-]?[0-9]+)?\\b"
+          "match": "(?<![A-Za-z0-9_])[0-9](?:_?[0-9])*\\.[0-9](?:_?[0-9])*(?:[eE][+-]?[0-9](?:_?[0-9])*)?(f32)?\\b",
+          "captures": {
+            "1": { "name": "storage.type.numeric.sidra" }
+          }
+        },
+        {
+          "name": "constant.numeric.float.sidra",
+          "match": "(?<![A-Za-z0-9_])[0-9](?:_?[0-9])*(f32)\\b",
+          "captures": {
+            "1": { "name": "storage.type.numeric.sidra" }
+          }
         },
         {
           "name": "constant.numeric.integer.sidra",
-          "match": "(?<![A-Za-z0-9_])[0-9]+\\b"
+          "match": "(?<![A-Za-z0-9_])[0-9](?:_?[0-9])*(i32|i64)?\\b",
+          "captures": {
+            "1": { "name": "storage.type.numeric.sidra" }
+          }
         }
       ]
     },
@@ -248,11 +387,11 @@
       "patterns": [
         {
           "name": "support.type.builtin.sidra",
-          "match": "\\b(?:Void|Int|Int64|Float|Bool|Char|String|Ptr|List|Cell|MutArray|Option|Result|Vec|StrMap|IntMap|Interner|StringBuf|AtomicInt|MVar|Chan|Task|Actor)\\b"
+          "match": "\\b(?:Void|Int|Int32|Int64|UInt16|Float|Float32|Bool|Char|String|Ptr|ForeignPtr|ScopedPtr|GCHandle|CFnPtr|Simd|Mask|CArray|Cell|MutArray|ImmArray|List|Option|Result|Vec|Map|Bytes|Interner|AtomicInt|MVar|Chan|Task|Actor)\\b"
         },
         {
           "name": "support.class.concept.builtin.sidra",
-          "match": "\\b(?:Add|Sub|Mul|Div|Rem|Neg|BitAnd|BitOr|BitXor|BitNot|Shl|Shr|Ushr|Eq|Ord|Send)\\b"
+          "match": "\\b(?:Add|Sub|Mul|Div|Rem|Neg|BitAnd|BitOr|BitXor|BitNot|Shl|Shr|Ushr|Eq|Ord|Send|NoScoped|KnownLabel|From)\\b"
         },
         {
           "name": "entity.name.type.sidra",
@@ -263,12 +402,13 @@
     "functions": {
       "patterns": [
         {
+          "comment": "Prelude built-in functions and compiler/runtime intrinsics",
           "name": "support.function.builtin.sidra",
-          "match": "\\b(?:printLn|putNumber|putFloat|putChar|cellNew|cellGet|cellSet|arrayNew|arrayLen|arrayGet|arraySet|bitAnd|bitOr|bitXor|bitNot|bitShl|bitShr|bitUshr|bitAnd64|bitOr64|bitXor64|bitNot64|bitShl64|bitShr64|bitUshr64|charToInt|intToChar|intToI64|i64ToInt|floatToBits64|bits64ToFloat|intToFloat|floatToInt|strLen|strByteAt|strSlice|strConcat|strFromBytes|ptrNull|ptrIsNull|ptrAllocBytes|ptrByteAt|ptrSetByte|ptrToString|sysArgc|sysArgv|__conc[A-Za-z0-9_]+)\\b"
+          "match": "\\b(?:printLn|arrayNew|arrayNewZeroed|arrayLen|arrayGet|arraySet|arrayFreeze|immArrayLen|immArrayGet|parTabulate|strLen|strByteAt|strSlice|strConcat|charToInt|intToChar|intToI32|i32ToInt|i32ToFloat|floatToI32|intToFloat|floatToInt|floatToF32|f32ToFloat|intToF32|f32ToInt|floatToBits64|bits64ToFloat|f32ToBits32|bits32ToF32|assert|assume|old|panic|__(?:conc|simd|math|rt|sdr_)[A-Za-z0-9_]+)\\b"
         },
         {
           "comment": "Operator section / first-class operator value: `(+)`, `(~)`, `(|>)`, `(<+>)`",
-          "match": "(\\()([!#$%&*+\\-/:<=>?@\\\\^|~]+)(\\))",
+          "match": "(\\()((?:(?!/[/*])[!#$%&*+\\-/:<=>?@\\\\^|~])+)(\\))",
           "captures": {
             "1": { "name": "punctuation.section.parens.begin.sidra" },
             "2": { "name": "entity.name.function.operator.sidra" },
@@ -295,6 +435,11 @@
     "members": {
       "patterns": [
         {
+          "comment": "Record update / struct pattern rest (`..base`, `{ x, .. }`)",
+          "name": "keyword.operator.spread.sidra",
+          "match": "\\.\\."
+        },
+        {
           "comment": "Struct field access or module item projection: `.field`",
           "match": "(\\.)([a-z_][A-Za-z0-9_]*)",
           "captures": {
@@ -303,7 +448,7 @@
           }
         },
         {
-          "comment": "Typed parameter, struct field declaration/initializer, or forward signature: `name:`",
+          "comment": "Typed parameter, struct field declaration/initializer, or label: `name:`",
           "match": "\\b([a-z_][A-Za-z0-9_]*)\\s*(:)(?![!#$%&*+\\-/:<=>?@\\\\^|~])",
           "captures": {
             "1": { "name": "variable.other.member.sidra" },
@@ -315,9 +460,29 @@
     "operators": {
       "patterns": [
         {
-          "comment": "Postfix `Result` early-return `?` operator",
+          "comment": "Postfix `Result` / `Option` early-return `?` operator",
           "name": "keyword.operator.try.sidra",
-          "match": "\\?(?![?>=:])"
+          "match": "(?<![!#$%&*+\\-/:<=>?@\\\\^|~])\\?(?![?>=:])"
+        },
+        {
+          "comment": "Contract logical implication (`==>`) and equivalence (`<==>`) operators",
+          "name": "keyword.operator.logical.implication.sidra",
+          "match": "(?<![!#$%&*+\\-/:<=>?@\\\\^|~])(?:<==>|==>)(?![!#$%&*+\\-/:<=>?@\\\\^|~])"
+        },
+        {
+          "comment": "Pipeline operator (`|>`)",
+          "name": "keyword.operator.pipe.sidra",
+          "match": "(?<![!#$%&*+\\-/:<=>?@\\\\^|~])\\|>(?![!#$%&*+\\-/:<=>?@\\\\^|~])"
+        },
+        {
+          "comment": "Mutable `Cell` write operator (`c <- v`)",
+          "name": "keyword.operator.assignment.cell.sidra",
+          "match": "(?<![!#$%&*+\\-/:<=>?@\\\\^|~])<-(?![!#$%&*+\\-/:<=>?@\\\\^|~])"
+        },
+        {
+          "comment": "Mutable `Cell` read operator (`@c`)",
+          "name": "keyword.operator.deref.cell.sidra",
+          "match": "(?<![!#$%&*+\\-/:<=>?@\\\\^|~])@(?![!#$%&*+\\-/:<=>?@\\\\^|~])"
         },
         {
           "name": "keyword.operator.fat-arrow.sidra",
@@ -329,7 +494,7 @@
         },
         {
           "name": "keyword.operator.logical.sidra",
-          "match": "&&|\\|\\||(?<![!#$%&*+\\-/:<=>?@\\\\^|~])!(?![!#$%&*+\\-/:<=>?@\\\\^|~])"
+          "match": "(?<![!#$%&*+\\-/:<=>?@\\\\^|~])(?:&&|\\|\\||!)(?![!#$%&*+\\-/:<=>?@\\\\^|~])"
         },
         {
           "name": "keyword.operator.comparison.sidra",
@@ -352,7 +517,7 @@
           "match": "(?<![!#$%&*+\\-/:<=>?@\\\\^|~])[+\\-*/%](?![!#$%&*+\\-/:<=>?@\\\\^|~])"
         },
         {
-          "comment": "Custom Scala/Swift-style symbolic operators (`|>`, `::`, `<+>`, `+:`, etc.)",
+          "comment": "Custom symbolic operators (`<+>`, `<$>`, `<*>`, `>>=`, `==~`, `+|`, etc.)",
           "name": "keyword.operator.custom.sidra",
           "match": "(?:(?!/[/*])[!#$%&*+\\-/:<=>?@\\\\^|~])+"
         }
